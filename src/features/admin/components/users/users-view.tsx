@@ -1,111 +1,81 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { PAGE_SIZE } from "@/features/admin/data/users";
 import { UsersPagination } from "@/features/admin/components/users/users-pagination";
 import { UsersTable } from "@/features/admin/components/users/users-table";
 import { UsersToolbar } from "@/features/admin/components/users/users-toolbar";
-import type {
-  RoleFilter,
-  StatusFilter,
-  User,
-} from "@/features/admin/types/user";
+import { useUsers } from "@/features/admin/hooks/use-users";
 
-interface UsersViewProps {
-  initialUsers: User[];
+function UsersTableSkeleton() {
+  return (
+    <div className="space-y-2 rounded-xl border bg-card p-4">
+      {Array.from({ length: 6 }, (_, index) => (
+        <Skeleton key={index} className="h-14 w-full" />
+      ))}
+    </div>
+  );
 }
 
-export function UsersView({ initialUsers }: UsersViewProps) {
-  const [users, setUsers] = useState<User[]>(initialUsers);
-  const [search, setSearch] = useState("");
-  const [role, setRole] = useState<RoleFilter>("all");
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const [page, setPage] = useState(1);
-
-  const filteredUsers = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("es");
-
-    return users.filter((user) => {
-      const matchesQuery =
-        query.length === 0 ||
-        user.name.toLocaleLowerCase("es").includes(query) ||
-        user.email.toLocaleLowerCase("es").includes(query);
-
-      const matchesRole = role === "all" || user.role === role;
-      const matchesStatus = status === "all" || user.status === status;
-
-      return matchesQuery && matchesRole && matchesStatus;
-    });
-  }, [users, search, role, status]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-
-  const paginatedUsers = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filteredUsers.slice(start, start + PAGE_SIZE);
-  }, [filteredUsers, currentPage]);
-
-  const handleSearchChange = (value: string) => {
-    setSearch(value);
-    setPage(1);
-  };
-
-  const handleRoleChange = (value: RoleFilter) => {
-    setRole(value);
-    setPage(1);
-  };
-
-  const handleStatusChange = (value: StatusFilter) => {
-    setStatus(value);
-    setPage(1);
-  };
-
-  const handleClearFilters = () => {
-    setSearch("");
-    setRole("all");
-    setStatus("all");
-    setPage(1);
-  };
-
-  const handleToggleStatus = (id: string) => {
-    setUsers((currentUsers) =>
-      currentUsers.map((user) =>
-        user.id === id
-          ? {
-              ...user,
-              status: user.status === "active" ? "suspended" : "active",
-            }
-          : user,
-      ),
-    );
-  };
+export function UsersView() {
+  const {
+    users,
+    total,
+    page,
+    totalPages,
+    limit,
+    query,
+    searchInput,
+    isLoading,
+    isInitialLoading,
+    error,
+    setSearchInput,
+    setRole,
+    setStatus,
+    setPage,
+    clearFilters,
+    retry,
+    refresh,
+  } = useUsers();
 
   return (
     <TooltipProvider>
-      <div className="space-y-4">
+      <div className="space-y-4" aria-busy={isLoading}>
         <UsersToolbar
-          search={search}
-          role={role}
-          status={status}
-          onSearchChange={handleSearchChange}
-          onRoleChange={handleRoleChange}
-          onStatusChange={handleStatusChange}
-          onClearFilters={handleClearFilters}
+          search={searchInput}
+          role={query.role}
+          status={query.status}
+          onSearchChange={setSearchInput}
+          onRoleChange={setRole}
+          onStatusChange={setStatus}
+          onClearFilters={clearFilters}
         />
 
-        <UsersTable
-          users={paginatedUsers}
-          onToggleStatus={handleToggleStatus}
-          onClearFilters={handleClearFilters}
-        />
+        {error && (
+          <div className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-destructive">{error}</p>
+            <Button variant="outline" size="sm" onClick={retry}>
+              Reintentar
+            </Button>
+          </div>
+        )}
+
+        {error && users.length === 0 ? null : isInitialLoading ? (
+          <UsersTableSkeleton />
+        ) : (
+          <UsersTable
+            users={users}
+            onClearFilters={clearFilters}
+            onStatusChanged={refresh}
+          />
+        )}
 
         <UsersPagination
-          page={currentPage}
+          page={page}
           totalPages={totalPages}
-          totalItems={filteredUsers.length}
-          pageSize={PAGE_SIZE}
+          totalItems={total}
+          pageSize={limit}
           onPageChange={setPage}
         />
       </div>
