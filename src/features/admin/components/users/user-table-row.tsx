@@ -1,7 +1,4 @@
-import {
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import GlobalBadge from "@/components/shared/global-badge";
 import { UserActions } from "@/features/admin/components/users/user-actions";
 import { UserAvatar } from "@/features/admin/components/users/user-avatar";
@@ -9,10 +6,10 @@ import type { User } from "@/features/admin/types/user";
 
 interface UserTableRowProps {
   user: User;
-  onToggleStatus: (id: string) => void;
+  onStatusChanged: () => void;
 }
 
-export function UserTableRow({ user, onToggleStatus }: UserTableRowProps) {
+export function UserTableRow({ user, onStatusChanged }: UserTableRowProps) {
   return (
     <TableRow>
       <TableCell className="px-4 py-3">
@@ -33,11 +30,7 @@ export function UserTableRow({ user, onToggleStatus }: UserTableRowProps) {
         <GlobalBadge type={user.status} />
       </TableCell>
       <TableCell className="px-4 text-right">
-        <UserActions
-          user={user}
-          onToggleStatus={onToggleStatus}
-          compact
-        />
+        <UserActions user={user} compact onStatusChanged={onStatusChanged} />
       </TableCell>
     </TableRow>
   );

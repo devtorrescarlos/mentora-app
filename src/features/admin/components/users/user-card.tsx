@@ -6,10 +6,10 @@ import type { User } from "@/features/admin/types/user";
 
 interface UserCardProps {
   user: User;
-  onToggleStatus: (id: string) => void;
+  onStatusChanged: () => void;
 }
 
-export function UserCard({ user, onToggleStatus }: UserCardProps) {
+export function UserCard({ user, onStatusChanged }: UserCardProps) {
   return (
     <article className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="flex items-start gap-3">
@@ -24,15 +24,8 @@ export function UserCard({ user, onToggleStatus }: UserCardProps) {
         <GlobalBadge type={user.status} />
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <GlobalBadge type={user.role} />
-        <span className="text-xs text-muted-foreground">
-          Desde {user.joinedAt.slice(0, 4)}
-        </span>
-      </div>
-
       <div className="mt-4 border-t pt-3">
-        <UserActions user={user} onToggleStatus={onToggleStatus} />
+        <UserActions user={user} onStatusChanged={onStatusChanged} />
       </div>
     </article>
   );

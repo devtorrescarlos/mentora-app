@@ -1,3 +1,5 @@
+import type { UserManagementErrorCode } from "@/features/admin/errors/user-management.errors";
+
 export const USER_ROLES = ["Administrador", "Mentor", "Estudiante"] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
@@ -16,5 +18,12 @@ export interface User {
   email: string;
   role: UserRole;
   status: UserStatus;
-  joinedAt: string;
 }
+
+export type AccountActionResult =
+  | { ok: true; id: string; isActive: boolean }
+  | {
+      ok: false;
+      code: UserManagementErrorCode;
+      message: string;
+    };

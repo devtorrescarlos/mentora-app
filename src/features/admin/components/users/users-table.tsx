@@ -12,14 +12,14 @@ import type { User } from "@/features/admin/types/user";
 
 interface UsersTableProps {
   users: User[];
-  onToggleStatus: (id: string) => void;
   onClearFilters: () => void;
+  onStatusChanged: () => void;
 }
 
 export function UsersTable({
   users,
-  onToggleStatus,
   onClearFilters,
+  onStatusChanged,
 }: UsersTableProps) {
   if (users.length === 0) {
     return <UsersEmptyState onClearFilters={onClearFilters} />;
@@ -42,7 +42,7 @@ export function UsersTable({
               <UserTableRow
                 key={user.id}
                 user={user}
-                onToggleStatus={onToggleStatus}
+                onStatusChanged={onStatusChanged}
               />
             ))}
           </TableBody>
@@ -54,7 +54,7 @@ export function UsersTable({
           <UserCard
             key={user.id}
             user={user}
-            onToggleStatus={onToggleStatus}
+            onStatusChanged={onStatusChanged}
           />
         ))}
       </div>
