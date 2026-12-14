@@ -1,0 +1,37 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { UserManagementError } from "@/features/admin/errors/user-management.errors";
+import {
+  getActionActorId,
+  suspendUserAccount,
+} from "@/features/admin/services/user-management.service";
+import type { AccountActionResult } from "@/features/admin/types/user";
+import { accountActionSchema } from "@/features/admin/validations/user.schema";
+
+export async function suspendAccount(id: string): Promise<AccountActionResult> {
+  const parsed = accountActionSchema.safeParse({ id });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      code: "INVALID_INPUT",
+      message: "El identificador del usuario no es válido.",
+    };
+  }
+
+  try {
+    const actorId = await getActionActorId();
+    const result = await suspendUserAccount({ id: parsed.data.id, actorId });
+
+    revalidatePath("/admin/users");
+
+    return { ok: true, ...result };
+  } catch (cause: unknown) {
+    if (cause instanceof UserManagementError) {
+      return { ok: false, code: cause.code, message: cause.message };
+    }
+
+    throw cause;
+  }
+}
