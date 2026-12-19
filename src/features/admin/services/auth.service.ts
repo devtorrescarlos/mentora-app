@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { LoginInput } from "../validations/user.schema";
-import { verifyPassword } from "@/lib/passwordHashing";
+import { verifyPassword } from "@/lib/password-hashing";
 
 export const authenticateUser = async (credentials: LoginInput) => {
   const user = await prisma.user.findUnique({

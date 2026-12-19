@@ -5,7 +5,7 @@ import { Bell, Menu } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
-import { getInitials } from "@/lib/getInitials";
+import { getInitials } from "@/lib/get-initials";
 import type { Role } from "@/generated/prisma/enums";
 
 const ROLE_LABELS: Record<Role, string> = {
