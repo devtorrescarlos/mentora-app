@@ -1,11 +1,13 @@
 "use client";
 
+import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, Settings } from "lucide-react";
+import { LayoutDashboard, Users, Settings, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
@@ -39,11 +41,12 @@ export function AdminSidebar() {
                     <SidebarMenuButton
                       render={<Link href={href} />}
                       isActive={isActive}
-                      className= {`mb-3 ${
+                      className={`mb-3 ${
                         isActive
                           ? "bg-[#4F46E5]! text-white! hover:bg-[#4F46E5]! hover:text-white!"
                           : "text-gray-600 hover:bg-[#DDD] hover:text-gray-600"
-                      }`}>
+                      }`}
+                    >
                       <Icon />
                       <span>{label}</span>
                     </SidebarMenuButton>
@@ -54,6 +57,22 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              className="cursor-pointer text-gray-600 hover:bg-red-50 hover:text-red-600"
+              onClick={() => {
+                void signOut({ callbackUrl: "/admin/login" });
+              }}
+            >
+              <LogOut />
+              <span>Cerrar sesión</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
