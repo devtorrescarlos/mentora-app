@@ -1,17 +1,27 @@
 "use client";
 
 import { Bell, Menu } from "lucide-react";
+
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { getInitials } from "@/lib/getInitials";
+import type { Role } from "@/generated/prisma/enums";
 
-const currentUser = {
-  name: "Admin Mentora",
-  role: "Administrador",
+const ROLE_LABELS: Record<Role, string> = {
+  ADMIN: "Administrador",
+  TEACHER: "Mentor",
+  STUDENT: "Estudiante",
 };
 
-export function AdminHeader() {
+type AdminHeaderProps = {
+  user: {
+    name?: string | null;
+    role: Role;
+  };
+};
+
+export function AdminHeader({ user }: AdminHeaderProps) {
   const { toggleSidebar } = useSidebar();
 
   return (
@@ -42,11 +52,15 @@ export function AdminHeader() {
 
         <div className="flex items-center gap-3 pl-2">
           <Avatar>
-            <AvatarFallback>{getInitials(currentUser.name)}</AvatarFallback>
+            <AvatarFallback>
+              {getInitials(user.name ?? "Usuario")}
+            </AvatarFallback>
           </Avatar>
           <div className="hidden leading-tight sm:block">
-            <p className="text-sm font-medium">{currentUser.name}</p>
-            <p className="text-xs text-muted-foreground">{currentUser.role}</p>
+            <p className="text-sm font-medium">{user.name ?? "Usuario"}</p>
+            <p className="text-xs text-muted-foreground">
+              {ROLE_LABELS[user.role]}
+            </p>
           </div>
         </div>
       </div>

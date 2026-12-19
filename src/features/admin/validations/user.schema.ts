@@ -30,5 +30,11 @@ export const accountActionSchema = z.object({
   id: z.string().trim().min(1).max(100),
 });
 
+export const loginSchema = z.object({
+  email: z.email("Correo electrónico inválido").trim().toLowerCase(),
+  password: z.string().min(1, "La contraseña es obligatoria"),
+});
+
 export type UserResponse = z.infer<typeof userResponseSchema>;
 export type GetUserResponse = z.infer<typeof getUserResponseSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
