@@ -1,6 +1,7 @@
-import { prisma } from "@/lib/prisma";
 import { Role } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { requireActor } from "@/lib/require-actor";
 import { UserManagementError } from "../errors/user-management.errors";
 
 export interface GetUsersParams {
@@ -12,6 +13,8 @@ export interface GetUsersParams {
 }
 
 export async function getUsers(params: GetUsersParams) {
+  await requireActor(Role.ADMIN);
+
   const search = params.search?.trim().slice(0, 100);
 
   const where: Prisma.UserWhereInput = {
@@ -65,41 +68,11 @@ export async function getUsers(params: GetUsersParams) {
   };
 }
 
-/**
- * Identidad del administrador para la demo. Sustituir por una sesión real
- * cuando exista autenticación; mientras tanto el id se toma del entorno y
- * nunca se recibe como argumento desde el cliente.
- */
-export async function getActionActorId(): Promise<string> {
-  const actorId = process.env.DEMO_ACTOR_ID?.trim();
-
-  if (!actorId) {
-    throw new UserManagementError(
-      "UNAUTHORIZED",
-      "No se pudo identificar al administrador (DEMO_ACTOR_ID no configurado).",
-    );
-  }
-
-  const actor = await prisma.user.findUnique({
-    where: { id: actorId },
-    select: { id: true, role: true },
-  });
-
-  if (!actor || actor.role !== Role.ADMIN) {
-    throw new UserManagementError(
-      "UNAUTHORIZED",
-      "El usuario configurado no es un administrador válido.",
-    );
-  }
-
-  return actor.id;
-}
-
 export async function suspendUserAccount(params: {
   id: string;
-  actorId: string;
 }): Promise<{ id: string; isActive: false }> {
-  const { id, actorId } = params;
+  const { actorId } = await requireActor(Role.ADMIN);
+  const { id } = params;
 
   if (id === actorId) {
     throw new UserManagementError(
@@ -150,6 +123,8 @@ export async function suspendUserAccount(params: {
 export async function activateUserAccount(params: {
   id: string;
 }): Promise<{ id: string; isActive: true }> {
+  await requireActor(Role.ADMIN);
+
   const { id } = params;
 
   const user = await prisma.user.findUnique({
