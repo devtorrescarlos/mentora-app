@@ -9,8 +9,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { activateAccount } from "@/features/admin/actions/activate-account";
-import { suspendAccount } from "@/features/admin/actions/suspend-account";
+import { activateAccount } from "@/features/admin/actions/activate-account.action";
+import { suspendAccount } from "@/features/admin/actions/suspend-account.action";
 import type { AccountActionResult, User } from "@/features/admin/types/user";
 
 interface UserActionsProps {
