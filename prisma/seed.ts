@@ -141,7 +141,7 @@ async function deleteSeedData(tx: Prisma.TransactionClient): Promise<void> {
 
 async function upsertUsers(
   tx: Prisma.TransactionClient,
-  passwordHash: string,
+  password: string,
 ): Promise<Map<string, string>> {
   const userIdByEmail = new Map<string, string>();
 
@@ -151,14 +151,14 @@ async function upsertUsers(
       update: {
         name: user.name,
         role: user.role,
-        passwordHash,
+        password,
       },
       create: {
         id: `seed_user_${user.email.split("@")[0].replace(/[^a-z0-9]+/gi, "_")}`,
         name: user.name,
         email: user.email,
         role: user.role,
-        passwordHash,
+        password,
         createdAt: toDate(user.joinedAt),
       },
       select: { id: true, email: true },
@@ -352,7 +352,7 @@ async function main(): Promise<void> {
 
   console.log(`[seed] Iniciando seed${FRESH ? " (--fresh)" : ""}...`);
 
-  const passwordHash = await hash(DEMO_PASSWORD, 10);
+  const password = await hash(DEMO_PASSWORD, 10);
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: databaseUrl }),
   });
@@ -364,7 +364,7 @@ async function main(): Promise<void> {
           await deleteSeedData(tx);
         }
 
-        const userIdByEmail = await upsertUsers(tx, passwordHash);
+        const userIdByEmail = await upsertUsers(tx, password);
         const courseIdBySeedId = await upsertCourses(tx, userIdByEmail);
         await upsertEnrollments(tx, userIdByEmail, courseIdBySeedId);
         await upsertVoiceSessions(tx, userIdByEmail);
