@@ -1,4 +1,5 @@
 import type { UserManagementErrorCode } from "@/features/admin/errors/user-management.errors";
+import type { AuthorizationErrorCode } from "@/lib/authorization-errors";
 
 export const USER_ROLES = ["Administrador", "Mentor", "Estudiante"] as const;
 
@@ -24,6 +25,6 @@ export type AccountActionResult =
   | { ok: true; id: string; isActive: boolean }
   | {
       ok: false;
-      code: UserManagementErrorCode;
+      code: UserManagementErrorCode | AuthorizationErrorCode;
       message: string;
     };
